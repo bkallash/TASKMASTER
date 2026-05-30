@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->string('color', 32)->nullable();
+            $table->json('tags')->nullable();
             $table->timestamps();
 
             $table->index(['user_id', 'title']);

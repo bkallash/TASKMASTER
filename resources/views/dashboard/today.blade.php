@@ -343,6 +343,7 @@
             </div>
         </div>
     </main>
+    <x-task-details-drawer />
     <script>
         // Simple script to format and inject current date in a technical format
         document.addEventListener('DOMContentLoaded', () => {

@@ -20,7 +20,11 @@
 <article @class([
     'task-row group border border-border-subtle bg-surface-container-low transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-surface-container p-4 sm:p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.02)]',
     'status-done' => $completed,
-]) data-task-card="true" data-task-id="{{ $task->id }}">
+]) data-task-card="true" data-task-id="{{ $task->id }}"
+    data-task-title="{{ e($task->title) }}" data-task-description="{{ e($task->description ?? '') }}"
+    data-task-priority="{{ $priority }}" data-task-status="{{ $task->status ?? 'pending' }}"
+    data-task-due-date="{{ optional($task->due_date)->format('Y-m-d') }}"
+    data-task-due-time="{{ optional($task->due_date)->format('H:i') }}" data-task-tags='@json($task->tags ?? [])'>
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex items-start gap-4 min-w-0 flex-1">
             <button @class([
@@ -97,6 +101,9 @@
             ])>
                 {{ $dayLabel }}
             </div>
+            <span
+                class="material-symbols-outlined text-text-secondary text-[18px] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-150"
+                aria-hidden="true">arrow_forward_ios</span>
         </div>
     </div>
 </article>

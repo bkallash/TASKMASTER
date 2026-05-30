@@ -18,7 +18,11 @@
 <div @class([
     'task-row group bg-background border border-border-subtle p-4 flex items-center justify-between transition-colors duration-150 cursor-pointer',
     'status-done' => $completed,
-]) data-task-card="true" data-task-id="{{ $task->id }}">
+]) data-task-card="true" data-task-id="{{ $task->id }}"
+    data-task-title="{{ e($task->title) }}" data-task-description="{{ e($task->description ?? '') }}"
+    data-task-priority="{{ $priority }}" data-task-status="{{ $task->status ?? 'pending' }}"
+    data-task-due-date="{{ optional($task->due_date)->format('Y-m-d') }}"
+    data-task-due-time="{{ optional($task->due_date)->format('H:i') }}" data-task-tags='@json($task->tags ?? [])'>
     <div class="flex items-center gap-4 flex-1">
         <button @class([
             'w-5 h-5 border flex items-center justify-center task-status-box transition-colors duration-150',
@@ -54,14 +58,19 @@
             @endif
         </div>
     </div>
-    @if ($timestamp)
-        <div @class([
-            'font-label-mono text-label-mono ml-4 whitespace-nowrap',
-            $timeDefaultClass => !$completed,
-            $timeCompletedClass => $completed,
-        ]) data-task-time="true" data-time-class="{{ $timeDefaultClass }}"
-            data-time-completed-class="{{ $timeCompletedClass }}">
-            {{ $timestamp }}
-        </div>
-    @endif
+    <div class="flex items-center gap-2 ml-4 shrink-0">
+        @if ($timestamp)
+            <div @class([
+                'font-label-mono text-label-mono whitespace-nowrap',
+                $timeDefaultClass => !$completed,
+                $timeCompletedClass => $completed,
+            ]) data-task-time="true" data-time-class="{{ $timeDefaultClass }}"
+                data-time-completed-class="{{ $timeCompletedClass }}">
+                {{ $timestamp }}
+            </div>
+        @endif
+        <span
+            class="material-symbols-outlined text-text-secondary text-[18px] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-150"
+            aria-hidden="true">arrow_forward_ios</span>
+    </div>
 </div>

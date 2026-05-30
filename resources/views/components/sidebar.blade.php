@@ -70,7 +70,7 @@
     </nav>
     <button
         class="mx-4 my-4 border border-status-green text-status-green font-label-mono text-label-mono py-2 flex items-center justify-center gap-2 hover:bg-status-green hover:text-background transition-all"
-        data-task-create-url="{{ route('task.create') }}" id="openTaskCreateModal" type="button">
+        id="openTaskCreateModal" type="button">
         <span class="material-symbols-outlined text-sm">add</span> NEW_TASK
     </button>
     <div class="p-4 border-t border-border-subtle bg-surface-container-low">
@@ -98,13 +98,15 @@
 <div class="fixed inset-0 z-50 hidden" id="taskCreateModal" aria-hidden="true">
     <div class="absolute inset-0 bg-black/70" id="taskCreateModalBackdrop"></div>
     <div class="absolute inset-0 flex items-center justify-center p-4 md:p-8">
-        <div class="relative w-full max-w-4xl h-[85vh] bg-background border border-border-subtle">
+        <div class="relative w-full max-w-4xl h-[85vh] overflow-hidden bg-background border border-border-subtle">
             <button
                 class="absolute top-3 right-3 z-10 border border-border-subtle px-2 py-1 text-text-secondary hover:text-primary hover:border-primary transition-colors"
                 id="closeTaskCreateModal" type="button" aria-label="Close new task modal">
                 <span class="material-symbols-outlined text-base">close</span>
             </button>
-            <iframe class="w-full h-full" id="taskCreateFrame" title="Create task form"></iframe>
+            <div class="w-full h-full min-h-0 flex flex-col overflow-hidden">
+                @include('dashboard.task._create_form')
+            </div>
         </div>
     </div>
 </div>
@@ -113,17 +115,14 @@
     (() => {
         const openButton = document.getElementById('openTaskCreateModal');
         const modal = document.getElementById('taskCreateModal');
-        const frame = document.getElementById('taskCreateFrame');
         const closeButton = document.getElementById('closeTaskCreateModal');
         const backdrop = document.getElementById('taskCreateModalBackdrop');
-        const createUrl = openButton?.dataset.taskCreateUrl;
 
-        if (!openButton || !modal || !frame || !closeButton || !backdrop || !createUrl) {
+        if (!openButton || !modal || !closeButton || !backdrop) {
             return;
         }
 
         const openModal = () => {
-            frame.src = createUrl;
             modal.classList.remove('hidden');
             modal.setAttribute('aria-hidden', 'false');
             document.body.classList.add('overflow-hidden');
@@ -132,7 +131,6 @@
         const closeModal = () => {
             modal.classList.add('hidden');
             modal.setAttribute('aria-hidden', 'true');
-            frame.src = 'about:blank';
             document.body.classList.remove('overflow-hidden');
         };
 
@@ -146,21 +144,5 @@
             }
         });
 
-        window.addEventListener('message', (event) => {
-            if (event.origin !== window.location.origin) {
-                return;
-            }
-
-            const messageType = event.data?.type;
-            if (messageType === 'close-new-task-modal') {
-                closeModal();
-                return;
-            }
-
-            if (messageType === 'task-created') {
-                closeModal();
-                window.location.reload();
-            }
-        });
     })();
 </script>

@@ -137,7 +137,7 @@ class TaskController extends Controller
             return response()->json(['task' => $task]);
         }
 
-        return redirect()->route('dashboard')->with('success', 'Task created.');
+        return redirect()->route('today')->with('success', 'Task created.');
     }
 
     /**
@@ -181,7 +181,14 @@ class TaskController extends Controller
 
         if ($request->expectsJson()) {
             $data = $request->validate([
-                'status' => 'required|in:pending,in_progress,completed',
+                'title' => 'sometimes|required|string|max:255',
+                'description' => 'sometimes|nullable|string',
+                'due_date' => 'sometimes|nullable|date',
+                'due_time' => 'sometimes|nullable|date_format:H:i',
+                'priority' => 'sometimes|nullable|in:LOW,MED,HIGH',
+                'status' => 'sometimes|nullable|in:pending,in_progress,completed',
+                'notes' => 'sometimes|nullable|string',
+                'tags' => 'sometimes|nullable',
             ]);
         } else {
             $data = $request->validate([
@@ -193,8 +200,7 @@ class TaskController extends Controller
                 'status' => 'nullable|in:pending,in_progress,completed',
                 'notes' => 'nullable|string',
                 'completion_percentage' => 'nullable|integer|min:0|max:100',
-                'tags' => 'nullable|array',
-                'tags.*' => 'integer|exists:tags,id',
+                'tags' => 'nullable',
             ]);
         }
 
@@ -204,32 +210,59 @@ class TaskController extends Controller
             $descriptionTags = $matches[1] ?? [];
         }
 
-        if (!empty($descriptionTags)) {
-            if (isset($data['tags']) && is_array($data['tags'])) {
-                $data['tags'] = array_values(array_unique(array_merge($data['tags'], $descriptionTags)));
-            } else {
-                $data['tags'] = array_values(array_unique($descriptionTags));
+        if (array_key_exists('tags', $data)) {
+            $tags = $data['tags'];
+            if (is_string($tags)) {
+                $decoded = json_decode($tags, true);
+                if (is_array($decoded)) {
+                    $tags = $decoded;
+                } else {
+                    $tags = array_map('trim', explode(',', $tags));
+                }
             }
+
+            if (is_array($tags)) {
+                $data['tags'] = array_values(array_filter($tags, fn($tag) => is_string($tag) && $tag !== ''));
+            } else {
+                $data['tags'] = [];
+            }
+        }
+
+        if (!empty($descriptionTags)) {
+            $data['tags'] = array_values(array_unique(array_merge($data['tags'] ?? [], $descriptionTags)));
+        }
+
+        if (array_key_exists('due_date', $data) || array_key_exists('due_time', $data)) {
+            $currentDueDate = $task->due_date ?? Carbon::today();
+            $datePart = $data['due_date'] ?? $currentDueDate->toDateString();
+            $timePart = $data['due_time'] ?? $currentDueDate->format('H:i');
+
+            if (empty($datePart)) {
+                $data['due_date'] = null;
+            } else {
+                $data['due_date'] = Carbon::parse("{$datePart} {$timePart}");
+            }
+
+            unset($data['due_time']);
         }
 
         $oldStatus = $task->status;
 
         $task->update($data);
 
-        if (isset($data['tags'])) {
-            $task->tags()->sync($data['tags']);
-        }
-
         if ($oldStatus !== ($data['status'] ?? $oldStatus) && ($data['status'] ?? null) === 'completed') {
             $task->completed_at = $task->completed_at ?? Carbon::now();
+            $task->save();
+        } elseif (($data['status'] ?? null) !== 'completed' && array_key_exists('status', $data)) {
+            $task->completed_at = null;
             $task->save();
         }
 
         if ($request->expectsJson()) {
-            return response()->json(['task' => $task]);
+            return response()->json(['task' => $task->fresh()]);
         }
 
-        return redirect()->route('tasks.show', $task->id)->with('success', 'Task updated.');
+        return redirect()->back()->with('success', 'Task updated.');
     }
 
     /**
@@ -239,11 +272,15 @@ class TaskController extends Controller
     {
         $user = Auth::user();
 
-        $task = Task::when($user, fn($q) => $q->where('user_id', $user->id))->findOrFail($id);
+        /** @var Task $task */
+        $task = Task::query()->when($user, fn($q) => $q->where('user_id', $user->id))->findOrFail($id);
 
-        $task->tags()->detach();
         $task->delete();
 
-        return redirect()->route('dashboard')->with('success', 'Task deleted.');
+        if (request()->expectsJson()) {
+            return response()->json(['deleted' => true]);
+        }
+
+        return redirect()->route('today')->with('success', 'Task deleted.');
     }
 }

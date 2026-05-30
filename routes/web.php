@@ -1,27 +1,21 @@
 <?php
 
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
-
 Route::resource('/task', TaskController::class);
-
-Route::get('/projects', function (): View {
-    return view('dashboard.project.index');
-})->name('projects.index');
-
-Route::get('/projects/create', function (): View {
-    return view('dashboard.project.create');
-})->name('projects.create');
-
-Route::get('/projects/{project}', function (string $project): View {
-    return view('dashboard.project.show', ['project' => $project]);
-})->name('projects.show');
-
 Route::get('/today', [TaskController::class, 'today'])->name('today');
-
 Route::get('/upcoming', [TaskController::class, 'upcoming'])->name('upcoming');
+
+Route::group(['prefix' => '/projects'], function () {
+    Route::get('/', [ProjectController::class, 'index'])->name('projects.index');
+    Route::post('/', [ProjectController::class, 'store'])->name('projects.store');
+    Route::get('/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::delete('/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+});
+
 
 Route::get('/logs', function (): View {
     return view('dashboard.placeholder', [

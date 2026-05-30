@@ -266,6 +266,7 @@
             @endforelse
         </div>
     </main>
+    <x-task-details-drawer />
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -318,7 +319,7 @@
                     const defaultClass = priorityChip.dataset.priorityClass || '';
                     const completedClass = priorityChip.dataset.priorityCompletedClass || '';
                     defaultClass.split(' ').filter(Boolean).forEach((cls) => priorityChip.classList.remove(
-                    cls));
+                        cls));
                     completedClass.split(' ').filter(Boolean).forEach((cls) => priorityChip.classList.remove(
                         cls));
                     (isCompleted ? completedClass : defaultClass)

@@ -242,7 +242,7 @@
                         class="w-full bg-[#0A0A0A] border border-border-subtle text-primary font-label-mono text-label-mono px-4 py-2 focus:outline-none focus:border-primary focus:ring-0 placeholder:text-text-secondary"
                         placeholder="+ New project..." type="text" />
                 </div>
-                <button
+                <button id="open-create-modal"
                     class="bg-primary text-background font-label-mono text-label-mono px-6 py-2 border border-primary hover:bg-transparent hover:text-primary transition-colors whitespace-nowrap">
                     CREATE _
                 </button>
@@ -251,99 +251,78 @@
         <!-- Projects Grid -->
         <div class="p-gutter md:p-container-padding">
             <div
-                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-card-gap bg-border-subtle border border-border-subtle">
-                <!-- Card 1 -->
-                <div class="bg-[#121212] p-6 flex flex-col h-64 project-card transition-colors duration-150 group"
-                    style="--accent-color: #FF453A;">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-status-red text-xs leading-none">■</span>
-                            <h2
-                                class="font-headline-sm text-headline-sm text-primary group-hover:text-status-red transition-colors">
-                                Core API v2</h2>
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-card-gap bg-transparent border border-border-subtle">
+                @php
+                    $colorMap = [
+                        'red' => ['color' => '#FF453A', 'name' => 'status-red'],
+                        'orange' => ['color' => '#FF9F0A', 'name' => 'status-orange'],
+                        'yellow' => ['color' => '#FFD60A', 'name' => 'yellow-400'],
+                        'green' => ['color' => '#32D74B', 'name' => 'status-green'],
+                        'cyan' => ['color' => '#22D3EE', 'name' => 'cyan-400'],
+                        'blue' => ['color' => '#0A84FF', 'name' => 'status-blue'],
+                        'indigo' => ['color' => '#6366F1', 'name' => 'indigo-500'],
+                        'purple' => ['color' => '#BF5AF2', 'name' => 'status-purple'],
+                    ];
+                @endphp
+
+                @forelse($projects as $project)
+                    @php
+                        $color = $colorMap[$project->color] ?? $colorMap['red'];
+                        $taskCount = $project->tasks ? $project->tasks->count() : 0;
+                    @endphp
+                    <div class="bg-background border border-border-subtle p-6 flex flex-col h-64 project-card transition-colors duration-150 group cursor-pointer hover:bg-surface-container relative"
+                        style="--accent-color: {{ $color['color'] }};" data-project-id="{{ $project->id }}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs leading-none" style="color: {{ $color['color'] }};">■</span>
+                                <h2 class="font-headline-sm text-headline-sm text-primary group-hover:opacity-80 transition-opacity truncate"
+                                    style="color: inherit;" title="{{ $project->title }}">
+                                    {{ $project->title }}</h2>
+                            </div>
+                            <button
+                                class="project-delete-btn-main text-text-secondary hover:text-status-red transition-all p-1 relative z-10"
+                                type="button" data-project-id="{{ $project->id }}" onclick="event.stopPropagation()">
+                                <span class="material-symbols-outlined text-sm">delete</span>
+                            </button>
                         </div>
-                        <span class="material-symbols-outlined text-text-secondary text-sm">more_horiz</span>
+                        <p class="font-body-sm text-body-sm text-text-secondary flex-1 line-clamp-3">
+                            {{ $project->description ?: 'No description' }}
+                        </p>
+                        <div class="mt-auto">
+                            <div class="flex justify-between items-end border-t border-border-subtle pt-4">
+                                <span class="font-label-mono text-label-mono text-text-secondary uppercase">Tasks</span>
+                                <span
+                                    class="font-metric-huge text-metric-huge text-primary leading-none">{{ str_pad($taskCount, 2, '0', STR_PAD_LEFT) }}</span>
+                            </div>
+                        </div>
+
+
                     </div>
-                    <p class="font-body-sm text-body-sm text-text-secondary flex-1">
-                        Refactoring legacy monolithic endpoints into microservices. Phase 1 deployment imminent.
-                    </p>
-                    <div class="mt-auto">
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span
-                                class="border border-border-subtle px-2 py-1 font-label-mono text-[10px] text-text-secondary">BACKEND</span>
-                            <span
-                                class="border border-border-subtle px-2 py-1 font-label-mono text-[10px] text-text-secondary">AWS</span>
-                            <span
-                                class="border border-border-subtle px-2 py-1 font-label-mono text-[10px] text-text-secondary">NODE</span>
+                @empty
+                    <!-- Empty State Message -->
+                    <div
+                        class="col-span-full bg-surface-container-lowest border border-border-subtle p-16 sm:p-20 flex flex-col items-center justify-center min-h-96 relative overflow-hidden">
+                        <!-- Ambient background gradient -->
+                        <div
+                            class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(10,132,255,0.08),transparent_40%),radial-gradient(circle_at_bottom_left,rgba(191,90,242,0.06),transparent_40%)] pointer-events-none">
                         </div>
-                        <div class="flex justify-between items-end border-t border-border-subtle pt-4">
-                            <span class="font-label-mono text-label-mono text-text-secondary uppercase">Tasks</span>
-                            <span class="font-metric-huge text-metric-huge text-primary leading-none">24</span>
-                        </div>
-                    </div>
-                </div>
-                <!-- Card 2 -->
-                <div class="bg-[#121212] p-6 flex flex-col h-64 project-card transition-colors duration-150 group"
-                    style="--accent-color: #0A84FF;">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-status-blue text-xs leading-none">■</span>
-                            <h2
-                                class="font-headline-sm text-headline-sm text-primary group-hover:text-status-blue transition-colors">
-                                Frontend Migration</h2>
-                        </div>
-                        <span class="material-symbols-outlined text-text-secondary text-sm">more_horiz</span>
-                    </div>
-                    <p class="font-body-sm text-body-sm text-text-secondary flex-1">
-                        Migrating dashboard views from Vue 2 to React 18. Integrating new routing logic.
-                    </p>
-                    <div class="mt-auto">
-                        <div class="flex flex-wrap gap-2 mb-4">
+
+                        <!-- Content -->
+                        <div class="relative z-10 flex flex-col items-center gap-4">
                             <span
-                                class="border border-border-subtle px-2 py-1 font-label-mono text-[10px] text-text-secondary">REACT</span>
-                            <span
-                                class="border border-border-subtle px-2 py-1 font-label-mono text-[10px] text-text-secondary">TYPESCRIPT</span>
-                        </div>
-                        <div class="flex justify-between items-end border-t border-border-subtle pt-4">
-                            <span class="font-label-mono text-label-mono text-text-secondary uppercase">Tasks</span>
-                            <span class="font-metric-huge text-metric-huge text-primary leading-none">18</span>
-                        </div>
-                    </div>
-                </div>
-                <!-- Card 3 -->
-                <div class="bg-[#121212] p-6 flex flex-col h-64 project-card transition-colors duration-150 group"
-                    style="--accent-color: #32D74B;">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-status-green text-xs leading-none">■</span>
-                            <h2
-                                class="font-headline-sm text-headline-sm text-primary group-hover:text-status-green transition-colors">
-                                Design System UI</h2>
-                        </div>
-                        <span class="material-symbols-outlined text-text-secondary text-sm">more_horiz</span>
-                    </div>
-                    <p class="font-body-sm text-body-sm text-text-secondary flex-1">
-                        Implementing Terminal Brutalism specs across all shared components.
-                    </p>
-                    <div class="mt-auto">
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span
-                                class="border border-border-subtle px-2 py-1 font-label-mono text-[10px] text-text-secondary">FIGMA</span>
-                            <span
-                                class="border border-border-subtle px-2 py-1 font-label-mono text-[10px] text-text-secondary">TAILWIND</span>
-                        </div>
-                        <div class="flex justify-between items-end border-t border-border-subtle pt-4">
-                            <span class="font-label-mono text-label-mono text-text-secondary uppercase">Tasks</span>
-                            <span class="font-metric-huge text-metric-huge text-primary leading-none">05</span>
+                                class="material-symbols-outlined text-text-secondary text-6xl mb-2 opacity-50">folder_open</span>
+                            <h2 class="font-headline-md text-headline-md text-primary tracking-tighter">
+                                NO_PROJECTS_INITIALIZED</h2>
+                            <p class="font-body-sm text-body-sm text-text-secondary text-center max-w-md mb-4">
+                                Start by creating your first project. Organize tasks and collaborate more effectively.
+                            </p>
+                            <button id="create-first-project-btn" type="button"
+                                class="mt-6 bg-primary text-background px-6 py-2 font-label-mono text-label-mono font-bold hover:bg-surface-tint transition-colors border border-primary">
+                                CREATE_FIRST_PROJECT _
+                            </button>
                         </div>
                     </div>
-                </div>
-                <!-- Empty State / New Project CTA Card -->
-                <div
-                    class="bg-[#121212] p-6 flex flex-col items-center justify-center h-64 project-card border border-dashed border-border-subtle hover:border-primary transition-colors duration-150 cursor-pointer">
-                    <span class="material-symbols-outlined text-text-secondary text-4xl mb-4">add</span>
-                    <span class="font-label-mono text-label-mono text-text-secondary">INITIALIZE_NEW_PROJECT</span>
-                </div>
+                @endforelse
             </div>
         </div>
     </main>
@@ -362,7 +341,75 @@
                 }
             });
         }
+
+        // Project Delete Confirmation Handler
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const confirmingButtons = new Set();
+
+        document.querySelectorAll('.project-delete-btn-main').forEach(btn => {
+            btn.addEventListener('click', async (event) => {
+                event.stopPropagation();
+                const projectId = btn.dataset.projectId;
+
+                // First click - show confirmation state
+                if (!confirmingButtons.has(projectId)) {
+                    confirmingButtons.add(projectId);
+                    btn.classList.add('scale-125', 'text-status-red');
+                    btn.classList.remove('text-text-secondary');
+
+                    // Reset after 3 seconds if not confirmed
+                    setTimeout(() => {
+                        if (confirmingButtons.has(projectId)) {
+                            confirmingButtons.delete(projectId);
+                            btn.classList.remove('scale-125', 'text-status-red');
+                            btn.classList.add('text-text-secondary');
+                        }
+                    }, 3000);
+                    return;
+                }
+
+                // Second click - delete
+                confirmingButtons.delete(projectId);
+                btn.classList.remove('scale-125', 'text-status-red');
+                btn.classList.add('text-text-secondary');
+
+                try {
+                    const response = await fetch(`/projects/${projectId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                    });
+
+                    if (!response.ok) {
+                        alert('Unable to delete project.');
+                        return;
+                    }
+
+                    window.location.reload();
+                } catch (error) {
+                    alert('Network error while deleting project.');
+                }
+            });
+        });
+
+        // Cancel confirmation when clicking outside
+        document.addEventListener('click', () => {
+            confirmingButtons.forEach(projectId => {
+                const btn = document.querySelector(
+                    `.project-delete-btn-main[data-project-id="${projectId}"]`);
+                if (btn) {
+                    confirmingButtons.delete(projectId);
+                    btn.classList.remove('scale-125', 'text-status-red');
+                    btn.classList.add('text-text-secondary');
+                }
+            });
+            confirmingButtons.clear();
+        });
     </script>
+    @include('dashboard.project._create_modal')
 </body>
 
 </html>
