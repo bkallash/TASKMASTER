@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['title', 'description', 'color', 'user_id', 'tags'])]
+#[Fillable(['title', 'description', 'color', 'user_id', 'tags', 'is_archived'])]
 class Project extends Model
 {
     use HasFactory;
@@ -22,6 +22,7 @@ class Project extends Model
     {
         return [
             'tags' => 'array',
+            'is_archived' => 'boolean',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
         ];

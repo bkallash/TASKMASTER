@@ -34,6 +34,7 @@
             'active' => ['settings'],
         ],
     ];
+
 @endphp
 
 <aside
@@ -97,7 +98,7 @@
 
 <div class="fixed inset-0 z-50 hidden" id="taskCreateModal" aria-hidden="true">
     <div class="absolute inset-0 bg-black/70" id="taskCreateModalBackdrop"></div>
-    <div class="absolute inset-0 flex items-center justify-center p-4 md:p-8">
+    <div class="absolute inset-0 flex items-center justify-center p-4 md:p-8" id="taskCreateModalShell">
         <div class="relative w-full max-w-4xl h-[85vh] overflow-hidden bg-background border border-border-subtle">
             <button
                 class="absolute top-3 right-3 z-10 border border-border-subtle px-2 py-1 text-text-secondary hover:text-primary hover:border-primary transition-colors"
@@ -105,7 +106,7 @@
                 <span class="material-symbols-outlined text-base">close</span>
             </button>
             <div class="w-full h-full min-h-0 flex flex-col overflow-hidden">
-                @include('dashboard.task._create_form')
+                @include('dashboard.task._create_form_modal')
             </div>
         </div>
     </div>
@@ -115,10 +116,11 @@
     (() => {
         const openButton = document.getElementById('openTaskCreateModal');
         const modal = document.getElementById('taskCreateModal');
+        const shell = document.getElementById('taskCreateModalShell');
         const closeButton = document.getElementById('closeTaskCreateModal');
         const backdrop = document.getElementById('taskCreateModalBackdrop');
 
-        if (!openButton || !modal || !closeButton || !backdrop) {
+        if (!openButton || !modal || !closeButton || !backdrop || !shell) {
             return;
         }
 
@@ -137,6 +139,11 @@
         openButton.addEventListener('click', openModal);
         closeButton.addEventListener('click', closeModal);
         backdrop.addEventListener('click', closeModal);
+        shell.addEventListener('click', (event) => {
+            if (event.target === shell) {
+                closeModal();
+            }
+        });
 
         window.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && !modal.classList.contains('hidden')) {

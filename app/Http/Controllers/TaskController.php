@@ -66,18 +66,6 @@ class TaskController extends Controller
         return view('dashboard.upcoming', compact('upcomingTaskGroups', 'upcomingTaskCount'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        $user = Auth::user();
-        $tags = $user
-            ? $user->tasks()->pluck('tags')->filter()->flatten()->unique()->values()
-            : collect();
-
-        return view('dashboard.task.create', compact('tags'));
-    }
 
     /**
      * Store a newly created resource in storage.
@@ -96,6 +84,7 @@ class TaskController extends Controller
             'notes' => 'nullable|string',
             'completion_percentage' => 'nullable|integer|min:0|max:100',
             'tags' => 'nullable',
+            'project_id' => 'nullable|integer|exists:projects,id',
         ]);
 
         $descriptionTags = [];

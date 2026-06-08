@@ -11,7 +11,7 @@ class ProjectController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $projects = $user ? $user->projects()->get() : collect();
+        $projects = $user ? $user->projects()->withCount('tasks')->get() : collect();
         return view('dashboard.project.index', compact('projects'));
     }
 
@@ -55,7 +55,8 @@ class ProjectController extends Controller
 
     public function show(string $project)
     {
-        return view('dashboard.project.show', ['project' => $project]);
+        $project = Project::with('tasks')->findOrFail($project);
+        return view('dashboard.project.show', compact('project'));
     }
 
     public function destroy(string $id)

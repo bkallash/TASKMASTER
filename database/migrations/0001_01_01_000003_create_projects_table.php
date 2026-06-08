@@ -18,6 +18,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('color', 32)->nullable();
             $table->json('tags')->nullable();
+            $table->boolean('is_archived')->default(false);
             $table->timestamps();
 
             $table->index(['user_id', 'title']);

@@ -195,7 +195,11 @@
 </head>
 
 <body class="bg-transparent text-primary font-body-lg selection:bg-primary selection:text-background">
-    @include('dashboard.task._create_form', ['tags' => $tags ?? collect()])
+    @include('dashboard.task._create_form_modal', [
+        'projects' => $projects ?? collect(),
+        'currentProjectId' => null,
+        'taskTags' => $tags ?? collect(),
+    ])
 </body>
 
 </html>
