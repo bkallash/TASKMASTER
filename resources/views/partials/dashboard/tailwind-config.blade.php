@@ -21,6 +21,7 @@
                     'on-surface': '#e5e2e1',
                     'text-primary': '#FFFFFF',
                     'text-secondary': '#808080',
+                    'text-on-background': '#e5e2e1',
                     'status-green': '#32D74B',
                     'status-red': '#FF453A',
                     'status-orange': '#FF9F0A',
@@ -49,19 +50,50 @@
                     'headline-sm': ['JetBrains Mono'],
                     'body-sm': ['JetBrains Mono'],
                     'body-lg': ['JetBrains Mono'],
+                    'body-sm': ['JetBrains Mono'],
                     'label-mono': ['JetBrains Mono'],
                     'label-caps': ['JetBrains Mono'],
                     'metric-huge': ['JetBrains Mono'],
                 },
                 fontSize: {
-                    'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '700' }],
-                    'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
-                    'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
-                    'body-sm': ['14px', { lineHeight: '20px', fontWeight: '400' }],
-                    'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
-                    'label-mono': ['12px', { lineHeight: '16px', fontWeight: '500' }],
-                    'label-caps': ['12px', { lineHeight: '16px', letterSpacing: '0.1em', fontWeight: '700' }],
-                    'metric-huge': ['48px', { lineHeight: '48px', fontWeight: '300' }],
+                    'display-lg': ['40px', {
+                        lineHeight: '48px',
+                        letterSpacing: '-0.02em',
+                        fontWeight: '700'
+                    }],
+                    'headline-md': ['24px', {
+                        lineHeight: '32px',
+                        fontWeight: '600'
+                    }],
+                    'headline-sm': ['20px', {
+                        lineHeight: '28px',
+                        fontWeight: '600'
+                    }],
+                    'body-sm': ['14px', {
+                        lineHeight: '20px',
+                        fontWeight: '400'
+                    }],
+                    'text-body-sm': ['14px', {
+                        lineHeight: '20px',
+                        fontWeight: '400'
+                    }],
+                    'body-lg': ['16px', {
+                        lineHeight: '24px',
+                        fontWeight: '400'
+                    }],
+                    'label-mono': ['12px', {
+                        lineHeight: '16px',
+                        fontWeight: '500'
+                    }],
+                    'label-caps': ['12px', {
+                        lineHeight: '16px',
+                        letterSpacing: '0.1em',
+                        fontWeight: '700'
+                    }],
+                    'metric-huge': ['48px', {
+                        lineHeight: '48px',
+                        fontWeight: '300'
+                    }],
                 },
             },
         },

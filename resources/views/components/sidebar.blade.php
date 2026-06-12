@@ -46,7 +46,7 @@
                 <span class="material-symbols-outlined text-primary text-xl">terminal</span>
             </div>
             <div>
-                <h3 class="font-headline-sm text-headline-sm leading-tight">ROOT_USER</h3>
+                <h3 class="font-headline-sm text-headline-sm leading-tight">{{ strtoupper(Auth::user()->name ?? 'ROOT_USER') }}</h3>
                 <p class="font-label-mono text-label-mono text-text-secondary">LVL_4_ACCESS</p>
             </div>
         </div>
@@ -88,10 +88,13 @@
                     {{ $item['label'] }}
                 </a>
             @endforeach
-            <a class="text-text-secondary flex items-center gap-3 font-label-mono text-label-mono hover:text-status-red"
-                href="#">
-                <span class="material-symbols-outlined text-lg" data-icon="logout">logout</span> LOGOUT [▲]
-            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit"
+                    class="text-text-secondary flex items-center gap-3 font-label-mono text-label-mono hover:text-status-red">
+                    <span class="material-symbols-outlined text-lg" data-icon="logout">logout</span> LOGOUT [▲]
+                </button>
+            </form>
         </div>
     </div>
 </aside>

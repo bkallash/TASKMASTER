@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use App\Models\Task;
 use App\Models\Tag;
@@ -122,6 +123,11 @@ class TaskController extends Controller
 
         $task = Task::create($data);
 
+        ActivityLogger::log('task.created', $task, [
+            'priority' => $task->priority,
+            'due_date' => $task->due_date?->toDateTimeString(),
+        ]);
+
         if ($request->expectsJson()) {
             return response()->json(['task' => $task]);
         }
@@ -235,16 +241,39 @@ class TaskController extends Controller
             unset($data['due_time']);
         }
 
-        $oldStatus = $task->status;
+        $oldStatus   = $task->status;
+        $oldPriority = $task->priority;
+        $oldTitle    = $task->title;
 
         $task->update($data);
 
         if ($oldStatus !== ($data['status'] ?? $oldStatus) && ($data['status'] ?? null) === 'completed') {
             $task->completed_at = $task->completed_at ?? Carbon::now();
             $task->save();
-        } elseif (($data['status'] ?? null) !== 'completed' && array_key_exists('status', $data)) {
-            $task->completed_at = null;
-            $task->save();
+
+            ActivityLogger::log('task.completed', $task, [
+                'old_status' => $oldStatus,
+                'new_status' => 'completed',
+            ]);
+        } else {
+            if (($data['status'] ?? null) !== 'completed' && array_key_exists('status', $data)) {
+                $task->completed_at = null;
+                $task->save();
+            }
+
+            // Build a diff of what changed for the update log
+            $changes = [];
+            if (array_key_exists('status', $data) && $oldStatus !== $data['status']) {
+                $changes['status'] = ['from' => $oldStatus, 'to' => $data['status']];
+            }
+            if (array_key_exists('priority', $data) && $oldPriority !== $data['priority']) {
+                $changes['priority'] = ['from' => $oldPriority, 'to' => $data['priority']];
+            }
+            if (array_key_exists('title', $data) && $oldTitle !== $data['title']) {
+                $changes['title'] = ['from' => $oldTitle, 'to' => $data['title']];
+            }
+
+            ActivityLogger::log('task.updated', $task, ['changes' => $changes]);
         }
 
         if ($request->expectsJson()) {
@@ -264,6 +293,12 @@ class TaskController extends Controller
         /** @var Task $task */
         $task = Task::query()->when($user, fn($q) => $q->where('user_id', $user->id))->findOrFail($id);
 
+        // Snapshot the title before deletion so the log record still shows the name
+        ActivityLogger::log('task.deleted', $task, [
+            'priority' => $task->priority,
+            'status'   => $task->status,
+        ]);
+
         $task->delete();
 
         if (request()->expectsJson()) {
@@ -272,4 +307,14 @@ class TaskController extends Controller
 
         return redirect()->route('today')->with('success', 'Task deleted.');
     }
+
+    /**
+     * Display the settings page.
+     */
+    public function settings()
+    {
+        $user = Auth::user();
+        return view('dashboard.settings', compact('user'));
+    }
 }
+
